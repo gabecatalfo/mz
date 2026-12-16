@@ -40,12 +40,12 @@ motor takes about a minute; the field results are cached and reused until the ge
 
 | | |
 |---|---|
-| ![Cross-section](docs/cross_section.png) | ![Flux density](docs/flux_density.png) |
-| ![Rotating field](docs/field.gif) | ![Efficiency map](docs/efficiency_map.png) |
+| ![Cross-section](https://raw.githubusercontent.com/gabecatalfo/mz/main/docs/cross_section.png) | ![Flux density](https://raw.githubusercontent.com/gabecatalfo/mz/main/docs/flux_density.png) |
+| ![Rotating field](https://raw.githubusercontent.com/gabecatalfo/mz/main/docs/field.gif) | ![Efficiency map](https://raw.githubusercontent.com/gabecatalfo/mz/main/docs/efficiency_map.png) |
 
-![Motor curves](docs/motor_curves.png)
-![Losses](docs/losses.png)
-![Zeno IV against the Damiao](docs/zeno_iv_vs_damiao.png)
+![Motor curves](https://raw.githubusercontent.com/gabecatalfo/mz/main/docs/motor_curves.png)
+![Losses](https://raw.githubusercontent.com/gabecatalfo/mz/main/docs/losses.png)
+![Zeno IV against the Damiao](https://raw.githubusercontent.com/gabecatalfo/mz/main/docs/zeno_iv_vs_damiao.png)
 
 The figures come from `mz.plot`: `cross_section`, `flux_density`, `animation`, `motor_curves`,
 `efficiency_map`, `losses`, `compare` and `propeller_match`. The tables come from `m.report()` and
