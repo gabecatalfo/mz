@@ -135,7 +135,9 @@ def _draw_field(ax, sol, view, vmax, lines):
                       edgecolors="face", linewidth=0.15, rasterized=True)
     if lines:
         inside = np.hypot(*m.cen.T) <= np.hypot(*m.cen[m.reg >= 0].T).max()
-        ax.tricontour(x, y, m.tri[inside], sol.A, levels=lines, colors=INK, linewidths=0.35, alpha=0.55, linestyles="solid")  # pyright: ignore[reportCallIssue]
+        n = 2 * (lines // 2)                                 # an even count keeps the noisy A = 0 line out
+        levels = (np.arange(n) + 0.5 - n / 2) * 2 * np.abs(sol.A).max() / n
+        ax.tricontour(x, y, m.tri[inside], sol.A, levels=levels, colors=INK, linewidths=0.35, alpha=0.55, linestyles="solid")  # pyright: ignore[reportCallIssue]
     ax.add_collection(LineCollection(_outlines(m, xy), colors=INK, linewidths=0.5))
     _frame(ax, m, view)
     return tp

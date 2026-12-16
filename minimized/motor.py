@@ -1,6 +1,7 @@
 """Machines: a cross-section plus a winding, ready to simulate. Lengths in millimeters.
 
-Override Outrunner's `lamination()`, `coil_side()` or `magnets()` to change a tooth or magnet shape.
+Override Outrunner's `lamination()`, `coil_side()` or `magnets()` to change a tooth or magnet shape, or
+take the whole cross-section from CAD with Motor.from_step.
 """
 import math
 from dataclasses import dataclass, field
@@ -58,6 +59,63 @@ class Machine:
         return model.solve(step, load_amp_turns(self, motor_map, model, current, step), motor_map.magnet_temp)
 
 
+class ToothWound(Machine):
+    """A machine with one coil on each tooth."""
+    slots: int
+    poles: int
+
+    @property
+    def pole_pairs(self) -> int:
+        return self.poles // 2
+
+    @property
+    def coil_table(self):
+        return tooth_wound(self.slots, self.pole_pairs)
+
+    @property
+    def layout(self):
+        return layout_string(self.coil_table)
+
+    @property
+    def winding_factor(self):
+        return winding_factor(self.coil_table, self.slots, self.pole_pairs)
+
+
+@dataclass
+class Motor(ToothWound):
+    """A tooth-wound machine given as finished regions, usually from Motor.from_step."""
+    regions: list
+    stack: float
+    slots: int
+    poles: int
+    gap_radii: tuple                 # inner and outer radius of the air gap
+    outer_radius: float
+    tooth_width: float
+    window_depth: float              # radial depth of the winding window
+    rotor_outside: bool = True
+    winding: Winding = field(default_factory=Winding)
+    air_margin: float = 9.0
+
+    @classmethod
+    def from_step(cls, path, stator, rotor, **kw):
+        """Build from a STEP file. See step.motor_from_step."""
+        from .step import motor_from_step
+        return motor_from_step(path, stator, rotor, **kw)
+
+    @property
+    def air_gap(self):
+        return self.gap_radii[1] - self.gap_radii[0]
+
+    def turn_length(self, coil_side_area_mm2):
+        coil_width = coil_side_area_mm2 / self.window_depth
+        return 2 * self.stack + math.pi * (self.tooth_width + coil_width) + self.winding.end_allowance
+
+    def geometry(self):
+        r_mid = sum(self.gap_radii) / 2
+        return Geometry(self.regions, r_mid, r_mid + self.air_gap / 4, self.outer_radius + self.air_margin,
+                        self.stack, self.rotor_outside, self.pole_pairs)
+
+
 @dataclass
 class ArcMagnet:
     """Arc-segment magnet on the bell's bore, magnetized parallel to its center line."""
@@ -75,7 +133,7 @@ class BarMagnet:
 
 
 @dataclass
-class Outrunner(Machine):
+class Outrunner(ToothWound):
     """Outer-rotor, surface-magnet motor with one coil on each straight tooth.
 
     From the center outward: yoke, teeth with shoes, air gap, magnets, steel bell.
@@ -99,22 +157,6 @@ class Outrunner(Machine):
     bell_steel: Material = STEEL_1010
     winding: Winding = field(default_factory=Winding)
     air_margin: float = 9.0          # air modeled outside the bell
-
-    @property
-    def pole_pairs(self) -> int:
-        return self.poles // 2
-
-    @property
-    def coil_table(self):
-        return tooth_wound(self.slots, self.pole_pairs)
-
-    @property
-    def layout(self):
-        return layout_string(self.coil_table)
-
-    @property
-    def winding_factor(self):
-        return winding_factor(self.coil_table, self.slots, self.pole_pairs)
 
     @property
     def magnet_radii(self):

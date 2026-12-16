@@ -1,4 +1,4 @@
-"""Triangle meshes of a Geometry, made with gmsh. The only file that imports gmsh.
+"""Triangle meshes of a Geometry, made with gmsh. Only this file and step.py import gmsh.
 
 Both sides of the air-gap interface get the same equally spaced nodes on it, so the rotor turns by
 re-pairing those nodes, with no remeshing.

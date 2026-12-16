@@ -155,3 +155,24 @@ def test_reports_and_figures(tmp_path):
     mz.plot.cross_section(motor, save=tmp_path / "section.png")
     mz.plot.flux_density(model.solve(3), save=tmp_path / "field.png")
     assert all((tmp_path / f).stat().st_size > 10_000 for f in ("map.png", "losses.png", "cmp.png", "section.png", "field.png"))
+
+
+def test_step_round_trip(tmp_path, zeno_model):
+    from minimized.characterize import phase_matrix
+    path = tmp_path / "zeno.step"
+    mz.write_step(zeno(), path)
+    section = mz.read_step(path, z="lamination")
+    assert len(section.select("magnet *")) == 28
+    with pytest.raises(KeyError, match="no part named"):
+        section.select("gearbox")
+    motor = mz.Motor.from_step(path, stator={"lamination": mz.M270_35A}, rotor={"bell": mz.STEEL_1010, "magnet *": mz.N48SH},
+                               winding=mz.Winding(turns=21, fill=0.5), slot_liner=0.15)
+    assert (motor.slots, motor.poles, motor.stack) == (24, 28, 9.7)
+    assert motor.gap_radii == pytest.approx((20.7, 21.1), abs=1e-6)
+    assert motor.tooth_width == pytest.approx(1.7, abs=0.02)
+    model = motor.model("normal")
+    amp_turns = phase_matrix(motor, model.n_coils).T @ inv_clarke(110 * np.exp(0.7j))
+    assert np.mean(model.coil_side_area) == pytest.approx(np.mean(zeno_model.coil_side_area), rel=0.02)
+    assert model.solve(7, amp_turns, 20.0).torque == pytest.approx(zeno_model.solve(7, amp_turns, 20.0).torque, rel=0.005)
+    with pytest.raises(ValueError, match="no magnets"):
+        section.motor(stator={"lamination": mz.M270_35A}, rotor={"bell": mz.STEEL_1010})

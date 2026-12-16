@@ -24,6 +24,21 @@ actuator = mz.Actuator(m, mz.Gearbox(ratio=40, efficiency=0.9), bus_voltage=24, 
 print(actuator.efficiency(torque=9, rpm=36), actuator.max_torque(rpm=36))
 ```
 
+Or take the cross-section from CAD instead of dimensions:
+
+```python
+motor = mz.Motor.from_step(
+    "motor.step",
+    stator={"stator": mz.M270_35A},                            # part name in the file: material
+    rotor={"ring": mz.STEEL_1010, "magnet_*": mz.N35},
+    winding=mz.Winding(turns=10),
+)
+```
+
+`mz.read_step("motor.step")` lists the parts in the file with their radii. The file is sliced across the
+shaft at the stator's mid-height, a coil is wound into every slot it finds, and the magnets are magnetized
+through their centers with alternating polarity.
+
 Units: lengths in millimeters, everything else SI, speed in rpm, temperature in °C. Currents and voltages
 are phase amplitudes.
 
@@ -33,6 +48,7 @@ are phase amplitudes.
 python examples/zeno_iv.py           # 40:1 actuator: field, animation, efficiency map, losses, thermal ratings
 python examples/leo.py               # drone motor with bar magnets and a propeller (inputs are estimates)
 python examples/calibrate_damiao.py  # fit a model to a measured efficiency curve, then compare designs
+python examples/from_step.py         # the same motor, read back from a STEP file
 ```
 
 Each script prints its measurements as tables and writes figures to `examples/out/`. The first run of a
@@ -59,6 +75,7 @@ The figures come from `mz.plot`: `cross_section`, `flux_density`, `animation`, `
 | Mesh | `mesh.py` | Triangles from gmsh. The only file that imports gmsh. |
 | Field | `fea.py` | 2D nonlinear magnetostatics: saturating iron, magnets, coil currents; torque by Arkkio's method; the rotor turns without remeshing. |
 | Machines | `motor.py`, `winding.py` | `Outrunner` turns a few dimensions into regions. Override `lamination()`, `coil_side()` or `magnets()` for a different tooth or magnet shape, or subclass `Machine` and return any `Geometry`. |
+| CAD | `step.py` | `Motor.from_step` slices a STEP assembly into regions, finds the slots and winds them. `read_step` lists a file's parts; `write_step` exports a machine. |
 | Motor behavior | `characterize.py`, `motor_map.py` | Sweeps the field solver and stores the result per turn in a `MotorMap`: torque constant, KV, resistance, inductances, voltage-limited torque, copper and iron loss. Turns, wire and wye/delta can be changed afterward without solving again (`m.with_winding(turns=18)`). `MotorMap.from_datasheet(...)` makes the same object from published figures. |
 | Systems | `actuator.py`, `gears.py`, `thermal.py`, `propeller.py` | Gear ratio and losses (planetary tooth losses and stresses are hand formulas), a three-node thermal network, propeller loads. |
 | Calibration | `calibrate.py` | `mz.fit(actuator, measurements, free=[...])` fits the numbers a drawing cannot give (flux, resistance, friction, gear efficiency, constant loss) to dynamometer data. |
@@ -74,7 +91,8 @@ Dependencies: numpy, scipy and gmsh. matplotlib only for `mz.plot`.
 - **Hand formulas:** gear tooth friction and stresses, propeller thrust and power from coefficients you supply.
 - **Not modeled yet:** 3D end effects (a few percent of torque), magnet and bell eddy losses, AC copper
   loss, windage and bearing friction (enter them through the calibration), field weakening, the inverter,
-  inner-rotor and axial-flux machines, reading geometry from STEP files.
+  inner-rotor and axial-flux machines. From a STEP file only the iron and magnets are read: coils are
+  generated, every tooth gets one coil, and magnets are assumed to be magnetized through their centers.
 
 Until a design has been checked against a dynamometer, treat its absolute numbers as estimates and its
 comparisons between designs as the reliable part.
@@ -97,3 +115,7 @@ A bench measurement of resistance or KV can be applied directly:
 python3 -m venv .venv && .venv/bin/pip install -e ".[plot,test]"
 .venv/bin/python -m pytest
 ```
+
+## License
+
+MIT. See [LICENSE](https://github.com/gabecatalfo/mz/blob/main/LICENSE).

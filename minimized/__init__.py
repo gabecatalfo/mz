@@ -42,13 +42,14 @@ from .materials import (
     Steel,
 )
 from .mesh import Mesh, build_mesh
-from .motor import ArcMagnet, BarMagnet, Machine, Outrunner
+from .motor import ArcMagnet, BarMagnet, Machine, Motor, Outrunner
 from .motor_map import Calibration, MotorMap
 from .propeller import Propeller
+from .step import Section, read_step, write_step
 from .thermal import ThermalNetwork
 from .winding import Winding, tooth_wound, winding_factor
 
-__version__ = "0.3.0"
+__version__ = "0.4"
 
 __all__ = [
     "AIR",
@@ -75,6 +76,7 @@ __all__ = [
     "Measurements",
     "Mesh",
     "Model",
+    "Motor",
     "MotorMap",
     "Outline",
     "Outrunner",
@@ -83,6 +85,7 @@ __all__ = [
     "Propeller",
     "Rect",
     "Region",
+    "Section",
     "Shape",
     "Solution",
     "Steel",
@@ -95,8 +98,10 @@ __all__ = [
     "plot",
     "polygon",
     "propeller",
+    "read_step",
     "ring_sector",
     "tooth_wound",
     "union",
     "winding_factor",
+    "write_step",
 ]
