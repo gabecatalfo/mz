@@ -1,6 +1,6 @@
 # mz
 
-`mz` is a physics simulation for electric motors and actuators: draw a motor, solve its magnetic
+mz is a physics simulation for electric motors and actuators: draw a motor, solve its magnetic
 field, and get torque, speed, losses, efficiency and temperatures before anything is built.
 
 ```bash
